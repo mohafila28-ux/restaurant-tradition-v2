@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071c1b">
+<title>DARNA FOOD | دارنا فود</title>
+
+<style>
+:root {
+  --bg:#071c1b;
+  --panel:#102c2b;
+  --green:#20c997;
+  --blue:#38bdf8;
+  --white:#f4fffc;
+  --muted:#aac5bf;
+  --line:#24504b;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+html {
+  scroll-behavior:smooth;
+  scroll-padding-top:90px;
+}
+
+body {
+  background:var(--bg);
+  color:var(--white);
+  font-family:Tahoma,Arial,sans-serif;
+  line-height:1.8;
+}
+
+a {
+  text-decoration:none;
+  color:inherit;
+}
+
+button {
+  font:inherit;
+  cursor:pointer;
+}
+
+.wrap {
+  width:92%;
+  max-width:1150px;
+  margin:auto;
+}
+
+/* HEADER */
+
+header {
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:#071c1bf2;
+  backdrop-filter:blur(15px);
+  border-bottom:1px solid var(--line);
+}
+
+.nav {
+  min-height:76px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+
+.logo {
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.logo span {
+  color:var(--green);
+}
+
+.links {
+  display:flex;
+  gap:24px;
+  font-size:14px;
+}
+
+.links a {
+  transition:.3s;
+}
+
+.links a:hover {
+  color:var(--green);
+}
+
+.btn {
+  display:inline-block;
+  padding:12px 22px;
+  border:0;
+  border-radius:12px;
+  background:var(--green);
+  color:#06251e;
+  font-weight:bold;
+  transition:.3s;
+}
+
+.btn:hover {
+  transform:translateY(-3px);
+  box-shadow:0 8px 25px #20c99755;
+}
+
+.menu-btn {
+  display:none;
+  padding:8px 13px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  color:white;
+  background:transparent;
+}
+
+/* HERO */
+
+.hero {
+  position:relative;
+  min-height:570px;
+  display:flex;
+  align-items:center;
+  overflow:hidden;
+  isolation:isolate;
+  background:#092d2a;
+}
+
+.hero::before {
+  content:"";
+  position:absolute;
+  inset:-5%;
+  z-index:-2;
+  background:
+    url("images/hero-food.jpg")
+    center/cover no-repeat;
+  animation:camera 28s ease-in-out infinite alternate;
+}
+
+.hero::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(
+    100deg,
+    #061d1cef,
+    #092d2ab8,
+    #123b5966
+  );
+}
+
+@keyframes camera {
+  from {
+    transform:scale(1);
+    background-position:45% center;
+  }
+  to {
+    transform:scale(1.12);
+    background-position:58% center;
+  }
+}
+
+.hero-content {
+  max-width:720px;
+  padding:80px 0;
+  animation:fadeUp 1s ease both;
+}
+
+.eyebrow {
+  color:var(--green);
+  font-size:14px;
+  font-weight:bold;
+}
+
+.hero h1 {
+  font-size:clamp(40px,7vw,72px);
+  line-height:1.2;
+  margin:15px 0;
+}
+
+.hero h1 span {
+  color:var(--green);
+}
+
+.hero p {
+  color:#e0f4ef;
+  font-size:18px;
+  max-width:580px;
+}
+
+.hero-actions {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:28px;
+}
+
+.btn-outline {
+  background:transparent;
+  border:1px solid var(--green);
+  color:white;
+}
+
+/* GENERAL SECTIONS */
+
+section {
+  padding:75px 0;
+}
+
+.heading {
+  text-align:center;
+  margin-bottom:35px;
+}
+
+.heading h2 {
+  font-size:clamp(27px,4vw,40px);
+  margin:5px 0;
+}
+
+.heading p {
+  color:var(--muted);
+}
+
+/* FILTERS */
+
+.filters {
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin-bottom:30px;
+}
+
+.filters button {
+  padding:10px 19px;
+  border-radius:25px;
+  border:1px solid var(--line);
+  color:white;
+  background:var(--panel);
+  transition:.25s;
+}
+
+.filters button.active,
+.filters button:hover {
+  background:var(--green);
+  color:#06251e;
+  border-color:var(--green);
+}
+
+/* PRODUCTS */
+
+.cards {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+
+.card {
+  overflow:hidden;
+  border:1px solid var(--line);
+  background:var(--panel);
+  border-radius:18px;
+  cursor:pointer;
+  transition:
+    transform .3s,
+    border-color .3s,
+    box-shadow .3s;
+}
+
+.card:hover {
+  transform:translateY(-6px);
+  border-color:var(--blue);
+}
+
+.card.selected {
+  border:2px solid var(--green);
+  transform:translateY(-7px) scale(1.02);
+  box-shadow:0 0 28px #20c99745;
+  animation:selectCard .35s ease;
+}
+
+@keyframes selectCard {
+  0% {transform:scale(.97)}
+  65% {transform:scale(1.035)}
+  100% {transform:scale(1.02)}
+}
+
+.card img {
+  width:100%;
+  height:215px;
+  object-fit:cover;
+  display:block;
+  transition:transform .5s;
+}
+
+.card:hover img {
+  transform:scale(1.06);
+}
+
+.no-image {
+  height:215px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#123b59,#092d2a);
+  color:var(--green);
+  font-size:50px;
+}
+
+.card-content {
+  padding:17px;
+}
+
+.card h3 {
+  margin:0 0 5px;
+}
+
+.card p {
+  color:var(--muted);
+  font-size:14px;
+}
+
+.price {
+  color:var(--green);
+  font-weight:bold;
+  font-size:19px;
+}
+
+.choose {
+  color:var(--blue);
+  font-size:12px;
+  margin-top:8px;
+}
+
+/* SELECTED PRODUCT DETAILS */
+
+.selected-box {
+  display:none;
+  margin-top:30px;
+  padding:22px;
+  border:1px solid var(--green);
+  border-radius:18px;
+  background:linear-gradient(120deg,#102c2b,#123b59);
+}
+
+.selected-box.show {
+  display:block;
+  animation:detailIn .4s ease;
+}
+
+.selected-box h3 {
+  color:var(--green);
+}
+
+.selected-box p {
+  color:#d6ebe6;
+}
+
+@keyframes detailIn {
+  from {
+    opacity:0;
+    transform:translateY(18px);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+/* ABOUT */
+
+.about {
+  background:linear-gradient(120deg,#102c2b,#123b59);
+  text-align:center;
+}
+
+.about p {
+  max-width:700px;
+  margin:auto;
+  color:#d3e8e3;
+}
+
+/* CONTACT */
+
+.contact {
+  text-align:center;
+}
+
+.contact p {
+  color:var(--muted);
+  margin:10px 0 20px;
+}
+
+/* WHATSAPP BUTTON */
+
+.whatsapp-fixed {
+  position:fixed;
+  bottom:24px;
+  right:22px;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:12px 19px;
+  min-height:60px;
+  background:#20c997;
+  color:#06251e;
+  border:1px solid #ffffff55;
+  border-radius:16px;
+  box-shadow:0 8px 28px #0007;
+  transition:transform .3s,box-shadow .3s;
+}
+
+.whatsapp-fixed:hover {
+  transform:translateY(-5px);
+  box-shadow:0 12px 30px #20c99755;
+}
+
+.whatsapp-fixed strong,
+.whatsapp-fixed small {
+  display:block;
+}
+
+.whatsapp-fixed strong {
+  font-size:14px;
+}
+
+.whatsapp-fixed small {
+  font-size:11px;
+}
+
+.whatsapp-icon {
+  font-size:27px;
+  line-height:1;
+}
+
+/* FOOTER */
+
+footer {
+  text-align:center;
+  padding:28px 0;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity:0;
+    transform:translateY(25px);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+/* MOBILE */
+
+@media(max-width:800px) {
+  .links {
+    display:none;
+    position:absolute;
+    top:76px;
+    right:4%;
+    left:4%;
+    padding:18px;
+    background:#102c2b;
+    border:1px solid var(--line);
+    border-radius:13px;
+    flex-direction:column;
+  }
+
+  .links.open {
+    display:flex;
+  }
+
+  .menu-btn {
+    display:block;
+  }
+
+  .nav>.btn {
+    display:none;
+  }
+
+  .cards {
+    grid-template-columns:repeat(2,1fr);
+  }
+}
+
+@media(max-width:480px) {
+  .hero {
+    min-height:510px;
+  }
+
+  .hero p {
+    font-size:15px;
+  }
+
+  .cards {
+    grid-template-columns:1fr;
+  }
+
+  .card img,
+  .no-image {
+    height:230px;
+  }
+
+  section {
+    padding:55px 0;
+  }
+
+  .whatsapp-fixed {
+    right:14px;
+    bottom:16px;
+    min-height:56px;
+    padding:10px 16px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media(prefers-reduced-motion:reduce) {
+  *,
+  *::before,
+  *::after {
+    animation:none!important;
+    transition:none!important;
+    scroll-behavior:auto!important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="wrap nav">
+
+  <div class="logo">
+    DARNA <span>FOOD</span>
+  </div>
+
+  <nav class="links" id="links">
+    <a href="#home">الرئيسية</a>
+    <a href="#menu">قائمة الطعام</a>
+    <a href="#about">من نحن</a>
+    <a href="#contact">اتصل بنا</a>
+  </nav>
+
+  <a class="btn" href="#menu">اكتشف القائمة</a>
+
+  <button class="menu-btn" id="menuBtn"
+    aria-label="فتح القائمة"
+    aria-expanded="false">
+    ☰
+  </button>
+
+</div>
+</header>
+
+<main>
+
+<!-- HOME -->
+
+<section class="hero" id="home">
+<div class="wrap">
+
+  <div class="hero-content">
+
+    <div class="eyebrow">
+      المذاق الجزائري بروح عصرية
+    </div>
+
+    <h1>
+      مرحباً بكم في<br>
+      <span>DARNA FOOD</span>
+    </h1>
+
+    <p>
+      اكتشفوا أطيب الأطباق التقليدية الجزائرية
+      واستمتعوا بتجربة تجمع الأصالة والذوق.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#menu" class="btn">
+        اكتشف الأطباق ↓
+      </a>
+
+      <a href="#contact" class="btn btn-outline">
+        تواصل معنا
+      </a>
+    </div>
+
+  </div>
+</div>
+</section>
+
+<!-- MENU -->
+
+<section id="menu">
+<div class="wrap">
+
+  <div class="heading">
+    <div class="eyebrow">اكتشف قائمتنا</div>
+    <h2>أطباقنا المميزة</h2>
+    <p>اختر الطبق لاكتشاف تفاصيله</p>
+  </div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="cards" id="products"></div>
+
+  <div class="selected-box" id="selectedBox">
+    <h3 id="selectedName"></h3>
+    <p id="selectedDescription"></p>
+    <div class="price" id="selectedPrice"></div>
+  </div>
+
+</div>
+</section>
+
+<!-- ABOUT -->
+
+<section class="about" id="about">
+<div class="wrap">
+
+  <div class="eyebrow">قصتنا</div>
+
+  <h2>الأصالة في كل طبق</h2>
+
+  <p>
+    دارنا فود، مساحة لاكتشاف المذاق الجزائري
+    والأطباق التقليدية في أجواء عصرية.
+  </p>
+
+</div>
+</section>
+
+<!-- CONTACT -->
+
+<section class="contact" id="contact">
+<div class="wrap">
+
+  <div class="heading">
+    <h2>تواصل معنا</h2>
+    <p>نحن هنا للإجابة عن استفساراتكم</p>
+  </div>
+
+  <a class="btn" href="https://wa.me/213000000000"
+     target="_blank" rel="noopener">
+    تواصل عبر واتساب
+  </a>
+
+</div>
+</section>
+
+</main>
+
+<footer>
+  DARNA FOOD · المذاق الجزائري بروح عصرية
+</footer>
+
+<!-- WHATSAPP FIXED BUTTON -->
+
+<a
+  class="whatsapp-fixed"
+  href="https://wa.me/213000000000"
+  target="_blank"
+  rel="noopener"
+  aria-label="تواصل معنا عبر واتساب"
+>
+  <span class="whatsapp-icon">☏</span>
+
+  <span>
+    <strong>تواصل معنا</strong>
+    <small>عبر واتساب</small>
+  </span>
+</a>
+
+<script>
+
+/* =================================
+   1. بيانات الأطباق
+   غيّر الأسماء والأسعار والصور هنا
+   ================================= */
+
+const PRODUCTS = [
+
+  {
+    name:"اسم الطبق الأول",
+    category:"الأطباق التقليدية",
+    description:"اكتب وصف الطبق هنا",
+    price:null,
+    image:""
+  },
+
+  {
+    name:"اسم الطبق الثاني",
+    category:"الأطباق التقليدية",
+    description:"اكتب وصف الطبق هنا",
+    price:null,
+    image:""
+  },
+
+  {
+    name:"اسم الطبق الثالث",
+    category:"المشويات",
+    description:"اكتب وصف الطبق هنا",
+    price:null,
+    image:""
+  },
+
+  {
+    name:"اسم الحلوى",
+    category:"الحلويات",
+    description:"اكتب وصف الحلوى هنا",
+    price:null,
+    image:""
+  },
+
+  {
+    name:"اسم المشروب",
+    category:"المشروبات",
+    description:"اكتب وصف المشروب هنا",
+    price:null,
+    image:""
+  }
+
+];
+
+/* =================================
+   2. عناصر الصفحة
+   ================================= */
+
+const productsBox =
+  document.getElementById("products");
+
+const filtersBox =
+  document.getElementById("filters");
+
+const selectedBox =
+  document.getElementById("selectedBox");
+
+let currentCategory = "الكل";
+let selectedIndex = -1;
+
+/* =================================
+   3. تنسيق السعر
+   ================================= */
+
+function formatPrice(price) {
+
+  if(price === null || price === "") {
+    return "السعر يضاف لاحقاً";
+  }
+
+  return Number(price).toLocaleString("fr-DZ") + " دج";
+}
+
+/* =================================
+   4. اختيار طبق
+   ================================= */
+
+function selectProduct(index) {
+
+  selectedIndex = index;
+
+  const p = PRODUCTS[index];
+
+  document.getElementById("selectedName")
+    .textContent = p.name;
+
+  document.getElementById("selectedDescription")
+    .textContent = p.description;
+
+  document.getElementById("selectedPrice")
+    .textContent = formatPrice(p.price);
+
+  showProducts();
+
+  selectedBox.classList.remove("show");
+
+  void selectedBox.offsetWidth;
+
+  selectedBox.classList.add("show");
+
+  selectedBox.scrollIntoView({
+    behavior:"smooth",
+    block:"nearest"
+  });
+}
+
+/* =================================
+   5. عرض الأطباق
+   ================================= */
+
+function showProducts() {
+
+  productsBox.innerHTML = "";
+
+  const list = PRODUCTS
+    .map((p,index)=>({...p,index}))
+    .filter(p =>
+      currentCategory === "الكل" ||
+      p.category === currentCategory
+    );
+
+  if(!list.length) {
+    productsBox.textContent =
+      "لا توجد أطباق في هذا القسم.";
+    return;
+  }
+
+  list.forEach(p => {
+
+    const card = document.createElement("article");
+
+    card.className = "card";
+
+    if(p.index === selectedIndex) {
+      card.classList.add("selected");
+    }
+
+    if(p.image) {
+
+      const img = document.createElement("img");
+
+      img.src = p.image;
+      img.alt = p.name;
+      img.loading = "lazy";
+
+      img.onerror = () => {
+
+        const fallback = document.createElement("div");
+
+        fallback.className = "no-image";
+        fallback.textContent = "🍽";
+
+        img.replaceWith(fallback);
+      };
+
+      card.append(img);
+
+    } else {
+
+      const fallback = document.createElement("div");
+
+      fallback.className = "no-image";
+      fallback.textContent = "🍽";
+
+      card.append(fallback);
+    }
+
+    const content = document.createElement("div");
+    content.className = "card-content";
+
+    const title = document.createElement("h3");
+    title.textContent = p.name;
+
+    const description = document.createElement("p");
+    description.textContent = p.description;
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = formatPrice(p.price);
+
+    const choose = document.createElement("div");
+    choose.className = "choose";
+
+    choose.textContent =
+      p.index === selectedIndex
+      ? "✓ تم اختيار هذا الطبق"
+      : "اضغط لاختيار الطبق";
+
+    content.append(
+      title,
+      description,
+      price,
+      choose
+    );
+
+    card.append(content);
+
+    card.setAttribute("role","button");
+    card.setAttribute("tabindex","0");
+    card.setAttribute(
+      "aria-pressed",
+      String(p.index === selectedIndex)
+    );
+
+    card.addEventListener("click", () => {
+      selectProduct(p.index);
+    });
+
+    card.addEventListener("keydown", e => {
+
+      if(e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectProduct(p.index);
+      }
+
+    });
+
+    productsBox.append(card);
+
+  });
+
+}
+
+/* =================================
+   6. تصنيفات الأطباق
+   ================================= */
+
+function showFilters() {
+
+  const categories = [
+    "الكل",
+    ...new Set(PRODUCTS.map(p => p.category))
+  ];
+
+  filtersBox.innerHTML = "";
+
+  categories.forEach(category => {
+
+    const button = document.createElement("button");
+
+    button.textContent = category;
+
+    if(category === currentCategory) {
+      button.classList.add("active");
+    }
+
+    button.onclick = () => {
+
+      currentCategory = category;
+
+      showFilters();
+      showProducts();
+
+    };
+
+    filtersBox.append(button);
+
+  });
+
+}
+
+/* =================================
+   7. قائمة الهاتف
+   ================================= */
+
+const menuBtn = document.getElementById("menuBtn");
+const links = document.getElementById("links");
+
+menuBtn.onclick = () => {
+
+  const isOpen = links.classList.toggle("open");
+
+  menuBtn.setAttribute(
+    "aria-expanded",
+    String(isOpen)
+  );
+
+};
+
+links.querySelectorAll("a").forEach(link => {
+
+  link.onclick = () => {
+
+    links.classList.remove("open");
+
+    menuBtn.setAttribute("aria-expanded","false");
+
+  };
+
+});
+
+/* =================================
+   8. تشغيل الموقع
+   ================================= */
+
+showFilters();
+showProducts();
+
+</script>
+
+</body>
+</html>
