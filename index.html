@@ -688,7 +688,13 @@ footer {
    1. بيانات الأطباق
    غيّر الأسماء والأسعار والصور هنا
    ================================= */
+const SUPABASE_URL = "https://wiirtlvawouevmidccvq.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_8jI-mBMWMWjzS9Bi9Qu9DA_KYtOLmda";
 
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 const PRODUCTS = [
 
   {
