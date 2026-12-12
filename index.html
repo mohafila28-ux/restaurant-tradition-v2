@@ -945,8 +945,34 @@ function showFilters() {
 
       currentCategory = category;
 
-      showFilters();
-      showProducts();
+      async function loadProducts() {
+  const { data, error } = await supabaseClient
+    .from("menu_items")
+    .select("*")
+    .eq("is_available", true);
+
+  if (error) {
+    console.error("Supabase error:", error);
+    productsBox.textContent = "تعذر تحميل الأطباق حالياً.";
+    return;
+  }
+
+  PRODUCTS.splice(0, PRODUCTS.length, ...data.map(item => ({
+    id: item.id,
+    name: item.name,
+    category: item.category || "أطباق أخرى",
+    description: item.description || "",
+    price: item.price,
+    image: item.image_url || ""
+  })));
+
+  currentCategory = "الكل";
+  selectedIndex = -1;
+  showFilters();
+  showProducts();
+}
+
+loadProducts();
 
     };
 
