@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة المدير | Darnafood</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6f5;
+      color: #183330;
+    }
+    header {
+      background: #071c1b;
+      color: white;
+      padding: 22px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 7px; }
+    main {
+      width: min(950px, 94%);
+      margin: 25px auto;
+    }
+    .panel {
+      background: white;
+      padding: 22px;
+      margin-bottom: 20px;
+      border-radius: 14px;
+      box-shadow: 0 3px 14px #0000000c;
+    }
+    h2 { margin-top: 0; }
+    input, textarea, button {
+      width: 100%;
+      padding: 12px;
+      margin: 7px 0 13px;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    input, textarea {
+      border: 1px solid #ccd8d5;
+      background: white;
+    }
+    textarea { min-height: 75px; resize: vertical; }
+    button {
+      border: 0;
+      background: #0b6657;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { opacity: .9; }
+    .secondary { background: #536b66; }
+    .danger { background: #b83232; }
+    .small-btn {
+      width: auto;
+      padding: 9px 14px;
+      margin: 5px;
+    }
+    .item {
+      border: 1px solid #dce5e2;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 12px 0;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .item img {
+      width: 90px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #edf1ef;
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-info h3 { margin: 0 0 7px; }
+    .item-info p { margin: 5px 0; overflow-wrap: anywhere; }
+    .actions { display: flex; flex-wrap: wrap; }
+    .actions button { width: auto; }
+    #message { white-space: pre-wrap; }
+    .hidden { display: none; }
+    label { display: block; font-weight: bold; }
+    @media (max-width: 600px) {
+      .item { align-items: flex-start; }
+      .item img { width: 72px; height: 72px; }
+      .actions button { flex: 1; }
+      .panel { padding: 16px; }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>دارنا فود | لوحة المدير</h1>
+  <p>إدارة قائمة الطعام بسهولة</p>
+</header>
+
+<main>
+  <p id="message"></p>
+
+  <section id="loginPanel" class="panel">
+    <h2>تسجيل دخول المدير</h2>
+    <form id="loginForm">
+      <label for="email">البريد الإلكتروني</label>
+      <input id="email" type="email" required placeholder="البريد الإلكتروني">
+
+      <label for="password">كلمة المرور</label>
+      <input id="password" type="password" required placeholder="كلمة المرور">
+
+      <button type="submit">تسجيل الدخول</button>
+    </form>
+  </section>
+
+  <section id="adminPanel" class="hidden">
+    <div class="panel">
+      <h2 id="formTitle">إضافة طبق جديد</h2>
+
+      <form id="productForm">
+        <label for="name">اسم الطبق</label>
+        <input id="name" required placeholder="مثلاً: كسكس جزائري">
+
+        <label for="description">وصف الطبق</label>
+        <textarea id="description" placeholder="اكتب وصف الطبق"></textarea>
+
+        <label for="price">السعر بالدينار</label>
+        <input id="price" type="number" min="0" step="0.01" required placeholder="مثلاً: 1200">
+
+        <label for="category">القسم</label>
+        <input id="category" required placeholder="مثلاً: الأطباق التقليدية">
+
+        <label for="image">رابط صورة الطبق (اختياري)</label>
+        <input id="image" type="url" placeholder="https://...">
+
+        <label>
+          <input id="available" type="checkbox" checked style="width:auto">
+          الطبق متاح للزبائن
+        </label>
+
+        <button type="submit" id="saveButton">حفظ الطبق</button>
+        <button type="button" id="cancelEdit" class="secondary hidden">إلغاء التعديل</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>قائمة الأطباق</h2>
+      <button id="refreshButton" class="secondary">تحديث القائمة</button>
+      <div id="productsList">جاري تحميل الأطباق...</div>
+    </div>
+
+    <button id="logoutButton" class="danger">تسجيل الخروج</button>
+  </section>
+</main>
+
+<script>
+  // ضع هنا نفس رابط Supabase ومفتاح Publishable الموجودين في index.html
+  const SUPABASE_URL = "https://wiirtlvawouevmidccvq.supabase.co/rest/v1/";
+  const SUPABASE_KEY = "sb_publishable_8jI-mBMWMWjzS9Bi9Qu9DA_KYtOLmda";
+
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const loginPanel = document.getElementById("loginPanel");
+  const adminPanel = document.getElementById("adminPanel");
+  const message = document.getElementById("message");
+  const productsList = document.getElementById("productsList");
+
+  let editingId = null;
+
+  function showMessage(text, isError = false) {
+    message.textContent = text;
+    message.style.color = isError ? "#b83232" : "#0b6657";
+  }
+
+  async function verifyAdmin(user) {
+    const { data, error } = await db
+      .from("admins")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error || !data) {
+      await db.auth.signOut();
+      loginPanel.classList.remove("hidden");
+      adminPanel.classList.add("hidden");
+      showMessage("هذا الحساب ليس لديه صلاحية المدير.", true);
+      return false;
+    }
+
+    loginPanel.classList.add("hidden");
+    adminPanel.classList.remove("hidden");
+    showMessage("مرحباً بك في لوحة المدير.");
+    await loadProducts();
+    return true;
+  }
+
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    showMessage("جاري تسجيل الدخول...");
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      showMessage("تعذر تسجيل الدخول: " + error.message, true);
+      return;
+    }
+
+    await verifyAdmin(data.user);
+  });
+
+  async function loadProducts() {
+    productsList.textContent = "جاري تحميل الأطباق...";
+
+    const { data, error } = await db
+      .from("menu_items")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      productsList.textContent = "تعذر تحميل الأطباق: " + error.message;
+      return;
+    }
+
+    productsList.replaceChildren();
+
+    if (!data || data.length === 0) {
+      productsList.textContent = "لا توجد أطباق مسجلة حالياً.";
+      return;
+    }
+
+    data.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "item";
+
+      if (item.image_url) {
+        const img = document.createElement("img");
+        img.src = item.image_url;
+        img.alt = item.name || "صورة الطبق";
+        img.onerror = () => img.remove();
+        card.appendChild(img);
+      }
+
+      const info = document.createElement("div");
+      info.className = "item-info";
+
+      const title = document.createElement("h3");
+      title.textContent = item.name;
+
+      const description = document.createElement("p");
+      description.textContent = item.description || "";
+
+      const details = document.createElement("p");
+      details.textContent =
+        (item.price ?? 0) + " دج — " +
+        (item.category || "أطباق أخرى") + " — " +
+        (item.is_available ? "متاح" : "مخفي");
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const editButton = document.createElement("button");
+      editButton.className = "small-btn secondary";
+      editButton.textContent = "تعديل";
+      editButton.addEventListener("click", () => startEdit(item));
+
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "small-btn danger";
+      deleteButton.textContent = "حذف";
+      deleteButton.addEventListener("click", () => deleteProduct(item.id));
+
+      actions.append(editButton, deleteButton);
+      info.append(title, description, details, actions);
+      card.appendChild(info);
+      productsList.appendChild(card);
+    });
+  }
+
+  function startEdit(item) {
+    editingId = item.id;
+    document.getElementById("name").value = item.name || "";
+    document.getElementById("description").value = item.description || "";
+    document.getElementById("price").value = item.price ?? 0;
+    document.getElementById("category").value = item.category || "";
+    document.getElementById("image").value = item.image_url || "";
+    document.getElementById("available").checked = !!item.is_available;
+
+    document.getElementById("formTitle").textContent = "تعديل الطبق";
+    document.getElementById("saveButton").textContent = "حفظ التعديلات";
+    document.getElementById("cancelEdit").classList.remove("hidden");
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetForm() {
+    editingId = null;
+    document.getElementById("productForm").reset();
+    document.getElementById("available").checked = true;
+    document.getElementById("formTitle").textContent = "إضافة طبق جديد";
+    document.getElementById("saveButton").textContent = "حفظ الطبق";
+    document.getElementById("cancelEdit").classList.add("hidden");
+  }
+
+  document.getElementById("cancelEdit").addEventListener("click", resetForm);
+
+  document.getElementById("productForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const product = {
+      name: document.getElementById("name").value.trim(),
+      description: document.getElementById("description").value.trim(),
+      price: Number(document.getElementById("price").value),
+      category: document.getElementById("category").value.trim(),
+      image_url: document.getElementById("image").value.trim() || null,
+      is_available: document.getElementById("available").checked
+    };
+
+    if (!product.name || !product.category || !Number.isFinite(product.price) || product.price < 0) {
+      showMessage("تحقق من اسم الطبق والقسم والسعر.", true);
+      return;
+    }
+
+    showMessage("جاري الحفظ...");
+
+    let result;
+
+    if (editingId) {
+      result = await db
+        .from("menu_items")
+        .update(product)
+        .eq("id", editingId);
+    } else {
+      result = await db
+        .from("menu_items")
+        .insert(product);
+    }
+
+    if (result.error) {
+      showMessage("تعذر الحفظ: " + result.error.message, true);
+      return;
+    }
+
+    showMessage(editingId ? "تم تعديل الطبق بنجاح." : "تمت إضافة الطبق بنجاح.");
+    resetForm();
+    await loadProducts();
+  });
+
+  async function deleteProduct(id) {
+    if (!confirm("هل أنت متأكد أنك تريد حذف هذا الطبق؟")) return;
+
+    const { error } = await db
+      .from("menu_items")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      showMessage("تعذر حذف الطبق: " + error.message, true);
+      return;
+    }
+
+    showMessage("تم حذف الطبق.");
+    await loadProducts();
+  }
+
+  document.getElementById("refreshButton").addEventListener("click", loadProducts);
+
+  document.getElementById("logoutButton").addEventListener("click", async () => {
+    await db.auth.signOut();
+    adminPanel.classList.add("hidden");
+    loginPanel.classList.remove("hidden");
+    resetForm();
+    showMessage("تم تسجيل الخروج.");
+  });
+
+  async function startApp() {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) {
+      showMessage("تعذر التحقق من الجلسة.", true);
+      return;
+    }
+
+    if (data.session) {
+      await verifyAdmin(data.session.user);
+    }
+  }
+
+  startApp();
+</script>
+</body>
+</html>
